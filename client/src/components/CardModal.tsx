@@ -32,15 +32,12 @@ export function CardModal({ card, lists, onClose, onSaved, readOnly = false }: P
     );
 
     const [listId, setListId] = useState(currentList?._id ?? '');
-
-    function toggleLabel(id: LabelId) {
-        if (readOnly) return;
-        setLabels((current) =>
-            current.includes(id)
-                ? current.filter((l) => l !== id)
-                : [...current, id]
-        );
-    }
+function toggleLabel(id: LabelId) {
+    setLabels((current) =>
+        current.includes(id) ? [] : [id]
+    );
+}
+   
 
     async function handleSave() {
         const payload: Record<string, unknown> = {

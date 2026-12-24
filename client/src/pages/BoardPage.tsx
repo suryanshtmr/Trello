@@ -351,11 +351,20 @@ function BoardContent({ boardId }: { boardId: string }) {
                                             onDragEnd={handleDragEnd}
                                             onClick={() => { if (!saving) setSelectedCard(card); }}
                                         >
-                                            <span className="flex gap-1 mb-1">
-                                                {(card.labels ?? []).map((id) => (
-                                                    <span key={id} title={LABELS[id].name} className="w-6 h-1.5 rounded-full" style={{ backgroundColor: LABELS[id].color }} />
-                                                ))}
-                                            </span>
+                                           <span className="flex flex-wrap gap-1.5 mb-2">
+    {(card.labels ?? []).map((id) => (
+        <span
+            key={id}
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold bg-paper"
+        >
+            <span
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: LABELS[id].color }}
+            />
+            {LABELS[id].name}
+        </span>
+    ))}
+</span>
                                             {card.title}
                                             {card.dueDate && <span className="block text-xs text-ink/50 mt-1">{card.dueDate.slice(0, 10)}</span>}
                                         </button>
