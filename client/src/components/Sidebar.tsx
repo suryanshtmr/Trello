@@ -112,7 +112,7 @@ export function Sidebar() {
 
                     {!isCollapsed && (
                         <span className="font-display font-semibold text-lg">
-                            BoardWalk
+                            Boardly
                         </span>
                     )}
                 </Link>

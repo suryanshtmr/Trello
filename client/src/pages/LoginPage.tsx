@@ -90,7 +90,7 @@ export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
                         </div>
 
                         <span className="font-display font-bold text-3xl">
-                            BoardWalk
+                            Boardly
                         </span>
 
                     </div>

@@ -45,6 +45,10 @@ export function MembersModal({ boardId, onClose }: { boardId: string; onClose: (
         } catch (error) { setError(getErrorMessage(error, 'Could not change role')); }
         finally { setSaving(false); }
     }
+    //delete-button-//
+
+
+    
 
     async function removeMember(userId: string) {
         if (saving || !confirm('Remove this member from the board?')) return;

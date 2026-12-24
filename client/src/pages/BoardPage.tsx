@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, type FormEvent, type DragEvent } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { api, getErrorMessage } from '../api/axios.ts';
 import type { BoardType, CardType, ListType } from '../types.ts';
 import { MembersModal } from '../components/MembersModal.tsx';
@@ -26,6 +26,7 @@ function BoardContent({ boardId }: { boardId: string }) {
     const [summaryOpen, setSummaryOpen] = useState(false);
     const canEdit = board?.role === 'owner' || board?.role === 'editor';
     const isOwner = board?.role === 'owner';
+    const navigate = useNavigate();
 
     const [draggedCardId, setDraggedCardId] = useState<string | null>(null);
     const [dropListId, setDropListId] = useState<string | null>(null);
@@ -96,7 +97,7 @@ function BoardContent({ boardId }: { boardId: string }) {
         return () => { active = false; };
     }, [boardId]);
 
-    async function handleCreateList(e: FormEvent<HTMLFormElement>) {
+ async function handleCreateList(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         if (!canEdit || !newListName.trim() || saving) return;
         setSaving(true);
@@ -111,6 +112,31 @@ function BoardContent({ boardId }: { boardId: string }) {
             setSaving(false);
         }
     }
+    //DELETE BOARD
+    async function handleDeleteBoard() {
+    if (!isOwner || saving) return;
+
+    if (!confirm('Permanently delete this board and all its lists and cards?')) {
+        return;
+    }
+
+    setSaving(true);
+    setError('');
+
+    try {
+        await api.delete(`/boards/${boardId}`);
+
+        window.dispatchEvent(new Event('boards:changed'));
+
+        navigate('/boards', { replace: true });
+
+    } catch (error) {
+        setError(getErrorMessage(error, 'Failed to delete board'));
+    } finally {
+        setSaving(false);
+    }
+}
+
 
     async function handleCreateCard(e: FormEvent<HTMLFormElement>, listId: string) {
         e.preventDefault();
@@ -238,6 +264,16 @@ function BoardContent({ boardId }: { boardId: string }) {
                     {isOwner && (
                         <button type="button" onClick={() => setMembersOpen(true)} className="rounded-lg border border-line bg-paper-card hover:border-pine px-4 py-2 text-sm font-medium">Members</button>
                     )}
+                    {isOwner && (
+    <button
+        type="button"
+        onClick={handleDeleteBoard}
+        disabled={saving}
+        className="rounded-lg border border-clay/30 bg-paper-card px-4 py-2 text-sm font-display font-semibold text-clay hover:bg-clay/10 transition-colors disabled:opacity-50"
+    >
+        Delete board
+    </button>
+)}
                     <div className="relative" onKeyDown={(e) => {
                         if (e.key === 'Escape') setFilterOpen(false);
                     }}>
