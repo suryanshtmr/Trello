@@ -6,12 +6,13 @@ import type { LabelId } from '../constants.ts';
 
 interface Props {
     card: CardType;
+    readOnly?: boolean;
     lists: ListType[];
     onClose: () => void;
     onSaved: () => void;
 }
 
-export function CardModal({ card, lists, onClose, onSaved }: Props) {
+export function CardModal({ card, lists, onClose, onSaved, readOnly = false }: Props) {
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
     const [title, setTitle] = useState(card.title);
@@ -33,6 +34,7 @@ export function CardModal({ card, lists, onClose, onSaved }: Props) {
     const [listId, setListId] = useState(currentList?._id ?? '');
 
     function toggleLabel(id: LabelId) {
+        if (readOnly) return;
         setLabels((current) =>
             current.includes(id)
                 ? current.filter((l) => l !== id)
@@ -55,7 +57,7 @@ export function CardModal({ card, lists, onClose, onSaved }: Props) {
             payload.order = destList ? destList.cards.length : 0;
         }
 
-        if (!title.trim() || saving) return;
+        if (readOnly || !title.trim() || saving) return;
         setSaving(true);
         setError('');
         try {
@@ -69,7 +71,7 @@ export function CardModal({ card, lists, onClose, onSaved }: Props) {
     }
 
     async function handleDelete() {
-        if (saving || !confirm('Delete this card?')) return;
+        if (readOnly || saving || !confirm('Delete this card?')) return;
         setSaving(true);
         setError('');
         try {
@@ -89,7 +91,7 @@ export function CardModal({ card, lists, onClose, onSaved }: Props) {
                 if (e.target === e.currentTarget) onClose();
             }}
         >
-            <div role="dialog" aria-modal="true" aria-label="Edit card" className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-paper-card border border-line shadow-2xl">
+            <div role="dialog" aria-modal="true" aria-label={readOnly ? 'View card' : 'Edit card'} className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-paper-card border border-line shadow-2xl">
 
                 {/* Modal Header */}
 
@@ -97,6 +99,7 @@ export function CardModal({ card, lists, onClose, onSaved }: Props) {
 
                     <input
                         value={title}
+                        readOnly={readOnly}
                         onChange={(e) => setTitle(e.target.value)}
                         className="flex-1 min-w-0 bg-transparent font-display text-xl font-semibold text-ink outline-none rounded-md px-2 py-1 focus:ring-2 focus:ring-pine/30"
                         placeholder="Card title"
@@ -126,6 +129,7 @@ export function CardModal({ card, lists, onClose, onSaved }: Props) {
 
                         <select
                             value={listId}
+                            disabled={readOnly || saving}
                             onChange={(e) => setListId(e.target.value)}
                             className="w-full rounded-md border border-line bg-paper px-3 py-2.5 text-sm text-ink outline-none focus:ring-2 focus:ring-pine/30"
                         >
@@ -153,6 +157,7 @@ export function CardModal({ card, lists, onClose, onSaved }: Props) {
                                         key={id}
                                         type="button"
                                         aria-pressed={active}
+                                        disabled={readOnly || saving}
                                         onClick={() => toggleLabel(id)}
                                         className={`rounded-md px-3 py-1.5 text-xs font-medium border transition-all ${
                                             active
@@ -178,6 +183,7 @@ export function CardModal({ card, lists, onClose, onSaved }: Props) {
                         <textarea
                             rows={4}
                             value={description}
+                            readOnly={readOnly}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Add a detailed description..."
                             className="w-full resize-y rounded-md border border-line bg-paper px-3 py-3 text-sm text-ink placeholder:text-ink/35 outline-none focus:ring-2 focus:ring-pine/30"
@@ -194,6 +200,7 @@ export function CardModal({ card, lists, onClose, onSaved }: Props) {
                         <input
                             type="date"
                             value={dueDate}
+                            readOnly={readOnly}
                             onChange={(e) => setDueDate(e.target.value)}
                             className="w-full rounded-md border border-line bg-paper px-3 py-2.5 text-sm text-ink outline-none focus:ring-2 focus:ring-pine/30"
                         />
@@ -205,13 +212,13 @@ export function CardModal({ card, lists, onClose, onSaved }: Props) {
 
                 <div className="flex items-center justify-between px-6 py-4 border-t border-line bg-paper/50">
 
-                    <button
+                    {!readOnly && <button
                         onClick={handleDelete}
                         disabled={saving}
                         className="rounded-md px-4 py-2 text-sm font-medium text-clay hover:bg-clay/10 transition-colors"
                     >
                         Delete card
-                    </button>
+                    </button>}
 
                     <div className="flex items-center gap-2">
 
@@ -219,16 +226,16 @@ export function CardModal({ card, lists, onClose, onSaved }: Props) {
                             onClick={onClose}
                             className="rounded-md px-4 py-2 text-sm font-medium text-ink/70 hover:bg-line transition-colors"
                         >
-                            Cancel
+                            {readOnly ? 'Close' : 'Cancel'}
                         </button>
 
-                        <button
+                        {!readOnly && <button
                             onClick={handleSave}
                             disabled={saving || !title.trim()}
                             className="rounded-md bg-pine px-5 py-2 text-sm font-medium text-white hover:bg-pine-deep transition-colors shadow-sm"
                         >
                             Save changes
-                        </button>
+                        </button>}
 
                     </div>
 

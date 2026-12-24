@@ -61,14 +61,15 @@ export function BoardListPage() {
                                 className="font-medium text-sm"
                             >
                                 {board.name}
+                                <span className="block text-xs capitalize text-ink/50">{board.role}</span>
                             </Link>
 
-                            <button
+                            {board.role === 'owner' && <button
                                 onClick={() => handleDeleteBoard(board.id)}
                                 className="text-xs text-clay hover:underline"
                             >
                                 Delete
-                            </button>
+                            </button>}
                         </div>
                     ))}
 

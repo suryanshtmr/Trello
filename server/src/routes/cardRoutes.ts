@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { isObjectIdOrHexString } from 'mongoose';
 import { Card, LABEL_IDS } from '../models/Card.js';
 import { List } from '../models/List.js';
-import { Board } from '../models/Board.js';
+import { checkBoardAccess } from '../middleware/boardAccess.js';
 import { requireAuth } from '../middleware/auth.js';
 
 export const cardRouter = Router();
@@ -15,9 +15,8 @@ cardRouter.post('/', async (req, res) => {
             return res.status(400).json({ error: 'Title and valid listId are required' });
         }
         const list = await List.findById(listId);
-        if (!list || !(await Board.exists({ _id: list.board, owner: req.userId! }))) {
-            return res.status(404).json({ error: 'List not found' });
-        }
+        if (!list) return res.status(404).json({ error: 'List not found' });
+        if (!(await checkBoardAccess(res, String(list.board), req.userId, 'edit'))) return;
         const lastCard = await Card.findOne({ list: listId }).sort({ order: -1 });
         const card = await Card.create({
             title: title.trim(),
@@ -39,9 +38,8 @@ cardRouter.patch('/:id', async (req, res) => {
         }
         const card = await Card.findById(req.params.id);
         const currentList = card ? await List.findById(card.list) : null;
-        if (!card || !currentList || !(await Board.exists({ _id: currentList.board, owner: req.userId! }))) {
-            return res.status(404).json({ error: 'Card not found' });
-        }
+        if (!card || !currentList) return res.status(404).json({ error: 'Card not found' });
+        if (!(await checkBoardAccess(res, String(currentList.board), req.userId, 'edit'))) return;
 
         const { title, description, dueDate, listId, order, labels } = req.body ?? {};
         const update: Record<string, unknown> = {};
@@ -102,9 +100,8 @@ cardRouter.delete('/:id', async (req, res) => {
         }
         const card = await Card.findById(req.params.id);
         const list = card ? await List.findById(card.list) : null;
-        if (!card || !list || !(await Board.exists({ _id: list.board, owner: req.userId! }))) {
-            return res.status(404).json({ error: 'Card not found' });
-        }
+        if (!card || !list) return res.status(404).json({ error: 'Card not found' });
+        if (!(await checkBoardAccess(res, String(list.board), req.userId, 'edit'))) return;
         await Card.deleteOne({ _id: card._id });
         res.status(204).send();
     } catch (err) {

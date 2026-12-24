@@ -112,7 +112,7 @@ export function Sidebar() {
 
                     {!isCollapsed && (
                         <span className="font-display font-semibold text-lg">
-                            Trello
+                            BoardWalk
                         </span>
                     )}
                 </Link>
